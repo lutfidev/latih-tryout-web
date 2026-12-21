@@ -8,7 +8,7 @@ const pct = (value: number, max: number) => `${Math.min(100, Math.max(0, max > 0
 /** Badge Memenuhi / Tidak memenuhi: ikon + teks, tidak hanya warna. */
 export function PassBadge({ passed, className }: { passed: boolean; className?: string }) {
     return (
-        <Badge tone={passed ? 'success' : 'danger'} className={cn('gap-1.5 text-xs md:text-[13px]', className)}>
+        <Badge tone={passed ? 'success' : 'danger'} className={cn('flex-none gap-1.5 text-xs whitespace-nowrap md:text-[13px]', className)}>
             {passed ? <CheckIcon size={12} strokeWidth={3} /> : <CloseIcon size={12} strokeWidth={3} />}
             {passed ? 'Memenuhi' : 'Tidak memenuhi'}
         </Badge>
@@ -18,6 +18,8 @@ export function PassBadge({ passed, className }: { passed: boolean; className?: 
 /** Bar nilai subtes: `primary` bila memenuhi, `danger` bila di bawah ambang, garis gelap = ambang. */
 function SubtestBar({ subtest }: { subtest: SubtestResult }) {
     const { score, max_score: max, passing_grade: grade, passed } = subtest;
+    const gap = max > 0 ? (max - grade) / max : 0;
+    const maxLabel = gap > 0.35 ? 'md:inline' : gap > 0.2 ? 'lg:inline' : null;
 
     return (
         <div className="flex flex-col gap-1.5">
@@ -29,8 +31,8 @@ function SubtestBar({ subtest }: { subtest: SubtestResult }) {
                 <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: pct(grade, max) }}>
                     Ambang {grade}
                 </span>
-                {/* Label maksimal disembunyikan bila terlalu dekat dengan label ambang. */}
-                {max > 0 && (max - grade) / max > 0.2 && <span className="absolute right-0 hidden md:inline">{max}</span>}
+                {/* Label maksimal disembunyikan bila terlalu dekat dengan label ambang; kartu di tablet lebih sempit. */}
+                {maxLabel && <span className={cn('absolute right-0 hidden', maxLabel)}>{max}</span>}
             </div>
         </div>
     );
@@ -57,8 +59,8 @@ export function SubtestScoreCard({ subtest }: { subtest: SubtestResult }) {
         : `Benar ${subtest.correct ?? 0} · Salah ${subtest.wrong ?? 0} · Kosong ${subtest.empty}`;
 
     return (
-        <article className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 md:gap-[18px] md:p-6">
-            <div className="flex items-center justify-between gap-3">
+        <article className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 md:gap-4 md:p-5 lg:gap-[18px] lg:p-6">
+            <div className="flex items-center justify-between gap-3 md:flex-col md:items-start md:gap-2 lg:flex-row lg:items-center lg:gap-3">
                 <div className="flex flex-col gap-0.5">
                     <h2 className="text-base font-bold md:text-lg">
                         {subtest.code} <span className="text-[13px] font-normal text-ink-2 md:hidden">{shortName}</span>
@@ -67,7 +69,7 @@ export function SubtestScoreCard({ subtest }: { subtest: SubtestResult }) {
                 </div>
                 <PassBadge passed={subtest.passed} />
             </div>
-            <div className="text-[28px] leading-none font-bold tabular-nums md:text-4xl">
+            <div className="text-[28px] leading-none font-bold tabular-nums md:text-[32px] lg:text-4xl">
                 {subtest.score} <span className="text-[15px] font-medium text-ink-2 md:text-[17px]">/ {subtest.max_score}</span>
             </div>
             <SubtestBar subtest={subtest} />

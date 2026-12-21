@@ -84,26 +84,38 @@ export function HasilPage() {
                     </div>
                 )}
                 {!data && !error && <PageLoading label="Memuat hasil…" />}
-                {data && <ResultView data={data} review={review} reviewError={reviewError} />}
+                {data && <ResultView data={data} participantNumber={user.participant_number} review={review} reviewError={reviewError} />}
             </main>
             <ExamFooter note={FOOTER_NOTE} />
         </div>
     );
 }
 
-function ResultView({ data, review, reviewError }: { data: ResultResponse; review: ReviewItem[] | null; reviewError: boolean }) {
+function ResultView({
+    data,
+    participantNumber,
+    review,
+    reviewError,
+}: {
+    data: ResultResponse;
+    participantNumber: string;
+    review: ReviewItem[] | null;
+    reviewError: boolean;
+}) {
     const { session, result } = data;
     const rules = session.rules;
     const finishedAt = session.finished_at;
     const duration = session.duration_seconds_used !== null ? formatDuration(session.duration_seconds_used) : null;
     const timeout = session.finish_reason === 'timeout';
 
+    // Sesuai artboard: nomor peserta di depan; mobile tanpa nomor sesi.
     const desktopMeta = [
+        participantNumber,
         `Sesi ${session.sequence}`,
         finishedAt && `${timeout ? 'Waktu habis' : 'Selesai'} ${formatDateWib(finishedAt)}, ${formatTimeWib(finishedAt)}`,
         duration && `Waktu pengerjaan ${duration}`,
     ].filter(Boolean);
-    const mobileMeta = [`Sesi ${session.sequence}`, finishedAt && `${formatDateShortWib(finishedAt)}, ${formatTimeWib(finishedAt)}`, duration].filter(Boolean);
+    const mobileMeta = [participantNumber, finishedAt && `${formatDateShortWib(finishedAt)}, ${formatTimeWib(finishedAt)}`, duration].filter(Boolean);
 
     return (
         <>
@@ -112,7 +124,7 @@ function ResultView({ data, review, reviewError }: { data: ResultResponse; revie
                     <ChevronLeftIcon size={16} />
                     Riwayat Tryout
                 </Link>
-                <div className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between md:gap-6">
+                <div className="flex flex-col gap-1 md:gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
                     <div className="flex flex-col gap-1 md:gap-1.5">
                         <h1 className="text-2xl font-bold md:text-title">Hasil Simulasi SKD</h1>
                         <p className="text-[13px] leading-normal text-ink-2 tabular-nums md:hidden">{mobileMeta.join(' · ')}</p>
@@ -130,7 +142,7 @@ function ResultView({ data, review, reviewError }: { data: ResultResponse; revie
 
             <StatusSection session={session} result={result} />
 
-            <section aria-label="Nilai per subtes" className="grid grid-cols-1 gap-3 md:gap-4 lg:grid-cols-3 lg:gap-6">
+            <section aria-label="Nilai per subtes" className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4 lg:gap-6">
                 {result.subtests.map((s) => (
                     <SubtestScoreCard key={s.key} subtest={s} />
                 ))}
@@ -186,17 +198,17 @@ function StatusSection({ session, result }: { session: ExamSession; result: Exam
                         </span>
                         <div className="flex flex-col gap-1">
                             <span className="hidden text-[13px] font-semibold tracking-[0.4px] text-ink-2 uppercase md:block">Status</span>
-                            <strong className={cn('text-[19px] leading-[1.3] font-bold md:text-[26px] md:leading-normal', passed ? 'text-success-ink' : 'text-danger-ink')}>{title}</strong>
+                            <strong className={cn('text-[19px] leading-[1.3] font-bold md:text-[22px] md:leading-[1.3] lg:text-[26px] lg:leading-normal', passed ? 'text-success-ink' : 'text-danger-ink')}>{title}</strong>
                             <span className="hidden text-[15px] text-ink-2 md:block">{detail}</span>
                         </div>
                     </div>
                     <p className="text-sm leading-normal text-ink-2 md:hidden">{detail}</p>
                 </div>
-                <div className={cn('flex flex-none items-end justify-between gap-1 border-line px-4 pb-4 md:w-[280px] md:flex-col md:items-start md:justify-center md:border-t-4 md:border-l md:bg-canvas md:px-8 md:py-7', accent)}>
+                <div className={cn('flex flex-none items-end justify-between gap-1 border-line px-4 pb-4 md:w-[232px] md:flex-col lg:w-[280px] md:items-start md:justify-center md:border-t-4 md:border-l md:bg-canvas md:px-6 md:py-7 lg:px-8', accent)}>
                     <div className="flex w-full items-end justify-between border-t border-line pt-3.5 md:flex-col md:items-start md:gap-1 md:border-0 md:pt-0">
                         <div className="flex flex-col gap-0.5 md:gap-1">
                             <span className="text-xs font-semibold tracking-[0.4px] text-ink-2 uppercase md:text-[13px]">Nilai total</span>
-                            <span className="text-4xl leading-[1.1] font-bold tabular-nums md:text-[44px]">
+                            <span className="text-4xl leading-[1.1] font-bold tabular-nums md:text-[40px] lg:text-[44px]">
                                 {result.total_score} <span className="text-[17px] font-medium text-ink-2 md:text-xl">/ {result.total_max_score}</span>
                             </span>
                         </div>
@@ -244,8 +256,8 @@ function RulesSection({ rules }: { rules: SkdRules }) {
 
     return (
         <>
-            <section aria-labelledby="aturan" className="hidden gap-6 rounded-lg border border-line bg-surface px-6 py-5 text-sm leading-[1.55] text-ink-2 md:grid md:grid-cols-[repeat(auto-fit,minmax(160px,1fr))] lg:grid-cols-[200px_repeat(3,minmax(0,1fr))]">
-                <h2 id="aturan" className="text-base font-semibold text-ink">
+            <section aria-labelledby="aturan" className="hidden gap-6 rounded-lg border border-line bg-surface px-6 py-5 text-sm leading-[1.55] text-ink-2 md:grid md:grid-cols-2 lg:grid-cols-[200px_repeat(3,minmax(0,1fr))]">
+                <h2 id="aturan" className="text-base font-semibold text-ink md:col-span-2 lg:col-span-1">
                     Aturan penilaian
                 </h2>
                 {groups.map((g) => (
