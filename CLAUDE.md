@@ -61,11 +61,16 @@ resources/js/components/ui/             komponen dasar dari artboard Komponen (B
 resources/js/components/layout/         header/footer Landing dan header ujian
 resources/js/lib/auth.tsx               AuthProvider, RequireAuth (sesi cookie Sanctum)
 resources/js/lib/skd.ts                 teks penilaian & rentang nomor soal disusun dari rules
+resources/js/lib/exam/                  layar Ujian: ServerClock (timer dari jam server), AnswerQueue
+                                        (simpan otomatis + antrean offline di localStorage),
+                                        useExamSession (state sesi, waktu habis, selesai)
+resources/js/components/exam/           panel nomor soal, lembar Daftar Soal, kartu soal, modal Selesai
+                                        & Waktu Habis
 resources/js/pages/                     satu file per layar
 lang/id/validation.php                  pesan validasi bahasa Indonesia (locale default `id`)
 ```
 
-Route SPA: `/` Landing, `/masuk`, `/daftar`, `/persiapan`, `/ujian/:id` (sementara),
+Route SPA: `/` Landing, `/masuk`, `/daftar`, `/persiapan`, `/ujian/:id?soal=n`, `/hasil/:id` (sementara),
 `/komponen` (katalog komponen, hanya mode dev).
 
 ## Domain
@@ -80,6 +85,9 @@ Route SPA: `/` Landing, `/masuk`, `/daftar`, `/persiapan`, `/ujian/:id` (sementa
 - **Timer server-side**: `deadline_at` ditetapkan saat mulai. Setiap request ke sesi menutup sesi
   yang lewat batas (`finish_reason = timeout`), dengan toleransi `answer_grace_seconds` untuk jawaban.
   Command `skd:close-expired-sessions` dijadwalkan tiap menit untuk sesi yang ditinggal.
+  Klien menghitung mundur ke `deadline_at` memakai selisih dengan `server_time` (milidetik) dan
+  `performance.now()`, bukan jam perangkat saja. `POST /exam-sessions` tidak pernah membuat sesi
+  ganda (baris peserta dikunci; sesi berjalan dilanjutkan).
 - Selama ujian, soal **tidak pernah** mengirim kunci, bobot, atau pembahasan. Itu hanya ada di
   endpoint `review` setelah sesi selesai.
 
@@ -130,6 +138,7 @@ Token didefinisikan di `resources/css/app.css` (`@theme`). Pakai nama token di T
 | `primary-pressed` / `selected-ink` | `#12336A` | pressed, teks pilihan terpilih |
 | `header` | `#12366E` | header ujian |
 | `header-line` / `header-ink-2` | `#7F9CCB` / `#D5E0F2` | border badge SIMULASI & teks sekunder di atas `header` |
+| `header-ink-3` / `header-divider` / `header-control` | `#AFC3E3` / `#2F548F` / `#4F72AD` | label data peserta, pemisah, dan border tombol Daftar Soal di header ujian |
 | `danger` | `#C62828` | Selesai Ujian, timer < `warning_seconds`, bar di bawah ambang |
 | `selected` | `#EAF1FB` | latar pilihan terpilih, badge subtes |
 | `hover-surface` | `#F7F9FC` | latar pilihan saat hover/fokus |
@@ -138,6 +147,7 @@ Token didefinisikan di `resources/css/app.css` (`@theme`). Pakai nama token di T
 | `surface` | `#FFFFFF` | kartu |
 | `line` | `#D8DEE8` | garis/border |
 | `line-soft` | `#EEF1F5` | pemisah baris tipis (daftar data peserta) |
+| `line-strong` | `#C9CED6` | garis kotak "belum dijawab" di ringkasan, pegangan lembar mobile |
 | `ink` / `ink-2` | `#1F2937` / `#5B6577` | teks utama / sekunder |
 | `option-ring` | `#8C96A8` | lingkaran huruf pilihan default |
 | `q-empty` / `q-empty-ink` | `#E5E7EB` / `#374151` | nomor belum dijawab |
@@ -145,6 +155,7 @@ Token didefinisikan di `resources/css/app.css` (`@theme`). Pakai nama token di T
 | `q-doubtful` / `q-doubtful-ink` | `#F5B800` / `#3A2A00` | ragu-ragu |
 | `success-bg/line/ink` | `#EAF6EE` / `#B9DFC6` / `#14532D` | badge Benar, status Memenuhi |
 | `danger-bg/line/ink` | `#FDECEC` / `#F3C1C1` / `#7F1D1D` | badge Salah, status Tidak Memenuhi |
+| `danger-tint` | `#FFE3E3` | label "Sisa waktu" di timer merah |
 
 Aturan visual:
 

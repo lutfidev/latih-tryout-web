@@ -12,10 +12,14 @@ info:
       Request berikutnya memakai cookie sesi dan header `X-XSRF-TOKEN`.
     - Flutter: `POST /api/v1/auth/token`, lalu header `Authorization: Bearer <token>`.
 
-    **Timer** dihitung di server. Klien menampilkan hitung mundur dari
-    `remaining_seconds` dan menyelaraskannya ulang dengan `GET /exam-sessions/{id}`.
+    **Timer** dihitung di server. Klien menghitung selisih jam perangkat dengan
+    `server_time`, lalu menampilkan hitung mundur ke `deadline_at` (bukan jam
+    perangkat saja), dan menyelaraskannya ulang dengan `GET /exam-sessions/{id}`.
     Jika batas waktu lewat, server menutup sesi (`finish_reason: timeout`) dan
-    perubahan jawaban ditolak dengan `409 session_finished`.
+    perubahan jawaban ditolak dengan `409 session_finished`. Jawaban yang tiba
+    paling lambat `answer_grace_seconds` setelah batas waktu masih diterima.
+    `POST /exam-sessions` tidak pernah membuat sesi ganda: bila masih ada sesi
+    berjalan, sesi itu dikembalikan (200).
 
     **Angka aturan SKD** (jumlah soal, durasi, poin, ambang batas) tidak boleh
     di-hardcode di klien. Ambil dari `GET /skd/rules` atau dari `rules` di sesi.
@@ -489,10 +493,15 @@ components:
 
     SkdRules:
       type: object
-      required: [duration_minutes, warning_seconds, option_labels, total_questions, total_max_score, subtests]
+      required: [duration_minutes, warning_seconds, answer_grace_seconds, option_labels, total_questions, total_max_score, subtests]
       properties:
         duration_minutes: { type: integer }
         warning_seconds: { type: integer, description: 'Timer tampil merah bila sisa waktu di bawah nilai ini.' }
+        answer_grace_seconds:
+          type: integer
+          description: >-
+            Toleransi jaringan: jawaban yang tiba paling lambat sekian detik setelah `deadline_at`
+            masih diterima. Klien memakainya untuk mengirim antrean jawaban saat waktu habis.
         option_labels:
           type: array
           items: { type: string }
@@ -534,7 +543,12 @@ components:
         started_at: { type: string, format: date-time }
         deadline_at: { type: string, format: date-time }
         finished_at: { type: [string, 'null'], format: date-time }
-        server_time: { type: string, format: date-time }
+        server_time:
+          type: string
+          format: date-time
+          description: >-
+            Jam server saat respons dibuat, dengan milidetik (contoh `2026-12-21T07:00:00.123+00:00`).
+            Klien menghitung selisih jam perangkat dengan nilai ini, lalu menghitung mundur ke `deadline_at`.
         remaining_seconds: { type: integer, description: '0 bila sesi selesai.' }
         duration_seconds_used: { type: [integer, 'null'] }
         total_score: { type: [integer, 'null'] }

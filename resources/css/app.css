@@ -18,6 +18,9 @@
     --color-header: #12366e;
     --color-header-line: #7f9ccb;
     --color-header-ink-2: #d5e0f2;
+    --color-header-ink-3: #afc3e3;
+    --color-header-divider: #2f548f;
+    --color-header-control: #4f72ad;
     --color-danger: #c62828;
     --color-selected: #eaf1fb;
     --color-selected-ink: #12336a;
@@ -29,6 +32,7 @@
     --color-surface: #ffffff;
     --color-line: #d8dee8;
     --color-line-soft: #eef1f5;
+    --color-line-strong: #c9ced6;
     --color-ink: #1f2937;
     --color-ink-2: #5b6577;
     --color-option-ring: #8c96a8;
@@ -48,6 +52,7 @@
     --color-danger-bg: #fdecec;
     --color-danger-line: #f3c1c1;
     --color-danger-ink: #7f1d1d;
+    --color-danger-tint: #ffe3e3;
     --color-info-line: #c7d7f0;
 
     /* Bentuk */
@@ -94,7 +99,7 @@
     }
 
     dialog::backdrop {
-        background: rgb(15 23 42 / 0.45);
+        background: rgb(15 23 42 / 0.55);
     }
 
     :focus-visible {

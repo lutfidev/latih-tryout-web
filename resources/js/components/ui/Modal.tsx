@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { Dialog } from './Dialog';
 
 interface ModalProps {
     open: boolean;
@@ -14,37 +15,14 @@ interface ModalProps {
 }
 
 /**
- * Modal berbasis <dialog> native: fokus terkunci di dalam, Esc menutup.
+ * Modal sederhana (artboard Komponen): judul, teks, dan kaki berisi tombol.
  * Satu-satunya komponen yang memakai bayangan (`shadow-modal`).
  */
 export function Modal({ open, onClose, title, children, footer, dismissible = true, className }: ModalProps) {
-    const ref = useRef<HTMLDialogElement>(null);
     const titleId = useId();
 
-    useEffect(() => {
-        const dialog = ref.current;
-        if (!dialog) return;
-
-        if (open && !dialog.open) {
-            dialog.showModal();
-        } else if (!open && dialog.open) {
-            dialog.close();
-        }
-    }, [open]);
-
     return (
-        <dialog
-            ref={ref}
-            aria-labelledby={titleId}
-            onCancel={(e) => {
-                e.preventDefault();
-                if (dismissible) onClose();
-            }}
-            className={cn(
-                'm-auto w-[calc(100%-32px)] max-w-[480px] overflow-hidden rounded-lg border border-line bg-surface p-0 text-ink shadow-modal',
-                className,
-            )}
-        >
+        <Dialog open={open} onClose={onClose} labelledBy={titleId} dismissible={dismissible} className={cn('max-w-[480px] border border-line', className)}>
             <div className="flex flex-col gap-1.5 px-5 py-4">
                 <h2 id={titleId} className="text-base font-bold">
                     {title}
@@ -52,6 +30,6 @@ export function Modal({ open, onClose, title, children, footer, dismissible = tr
                 {children && <div className="text-sm text-ink-2">{children}</div>}
             </div>
             {footer && <div className="flex flex-wrap justify-end gap-2.5 border-t border-line bg-canvas px-5 py-3">{footer}</div>}
-        </dialog>
+        </Dialog>
     );
 }

@@ -31,9 +31,9 @@ class ExamSessionResource extends JsonResource
             'started_at' => $this->started_at->toIso8601String(),
             'deadline_at' => $this->deadline_at->toIso8601String(),
             'finished_at' => $this->finished_at?->toIso8601String(),
-            // Klien menghitung mundur dari remaining_seconds; server_time
-            // membantu mengoreksi jam perangkat yang tidak akurat.
-            'server_time' => now()->toIso8601String(),
+            // Klien menghitung mundur ke deadline_at memakai server_time
+            // (dengan milidetik) untuk mengoreksi jam perangkat yang tidak akurat.
+            'server_time' => now()->format('Y-m-d\\TH:i:s.vP'),
             'remaining_seconds' => $this->remainingSeconds(),
             'duration_seconds_used' => $this->durationSecondsUsed(),
             'total_score' => $this->total_score,

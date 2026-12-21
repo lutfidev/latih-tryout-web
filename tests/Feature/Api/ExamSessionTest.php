@@ -217,6 +217,125 @@ class ExamSessionTest extends TestCase
         $this->assertTrue(ExamSession::find($session['id'])->isFinished());
     }
 
+    public function test_answer_after_time_is_up_is_rejected_and_not_saved(): void
+    {
+        $this->useSmallExam();
+        $this->seedQuestionBank();
+        $session = $this->beginSession();
+        $base = "/api/v1/exam-sessions/{$session['id']}";
+
+        $this->travel(SkdRules::fromConfig()->durationSeconds() + config('skd.answer_grace_seconds') + 1)->seconds();
+
+        $this->putJson("{$base}/questions/1/answer", ['answer' => 'A'])
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'session_finished')
+            ->assertJsonPath('details.finish_reason', 'timeout');
+
+        // Tanda ragu-ragu saja juga ditolak, dan soal tidak bisa dibuka lagi.
+        $this->putJson("{$base}/questions/2/answer", ['doubtful' => true])
+            ->assertStatus(409)->assertJsonPath('code', 'session_finished');
+        $this->getJson("{$base}/questions/1")
+            ->assertStatus(409)->assertJsonPath('code', 'session_finished');
+
+        $this->getJson($base)
+            ->assertJsonPath('data.status', 'finished')
+            ->assertJsonPath('data.counts.answered', 0)
+            ->assertJsonPath('data.counts.doubtful', 0);
+    }
+
+    public function test_finish_after_deadline_is_recorded_as_timeout(): void
+    {
+        $this->useSmallExam();
+        $this->seedQuestionBank();
+        $session = $this->beginSession();
+
+        $this->travel(SkdRules::fromConfig()->durationSeconds() + 1)->seconds();
+
+        // Peserta menekan "Selesai" setelah waktu habis: sesi tetap tercatat timeout,
+        // dan waktu selesai tidak melewati batas waktu.
+        $this->postJson("/api/v1/exam-sessions/{$session['id']}/finish")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'finished')
+            ->assertJsonPath('data.finish_reason', 'timeout')
+            ->assertJsonPath('data.finished_at', $session['deadline_at']);
+    }
+
+    public function test_finishing_twice_keeps_the_first_result(): void
+    {
+        $this->useSmallExam();
+        $this->seedQuestionBank();
+        $session = $this->beginSession();
+        $base = "/api/v1/exam-sessions/{$session['id']}";
+        $first = ExamSession::find($session['id'])->questions()->with('question.options')->first();
+
+        $this->putJson("{$base}/questions/1/answer", ['answer' => $this->correctOption($first->question)->label])->assertOk();
+
+        $this->travel(60)->seconds();
+        $finished = $this->postJson("{$base}/finish")->assertOk()->json('data');
+
+        // Permintaan kedua (klik ganda, retry jaringan) mengembalikan hasil yang sama.
+        $this->travel(60)->seconds();
+        $again = $this->postJson("{$base}/finish")->assertOk()->json('data');
+
+        foreach (['status', 'finish_reason', 'finished_at', 'total_score', 'passed', 'duration_seconds_used'] as $key) {
+            $this->assertSame($finished[$key], $again[$key], $key);
+        }
+        $this->assertSame('submitted', $again['finish_reason']);
+
+        // Lewat batas waktu pun, sesi yang sudah dikirim tidak berubah menjadi timeout.
+        $this->travel(SkdRules::fromConfig()->durationSeconds())->seconds();
+        $this->postJson("{$base}/finish")->assertOk()
+            ->assertJsonPath('data.finish_reason', 'submitted')
+            ->assertJsonPath('data.finished_at', $finished['finished_at']);
+    }
+
+    public function test_starting_again_resumes_running_session_with_its_answers(): void
+    {
+        $this->useSmallExam();
+        $this->seedQuestionBank();
+        $session = $this->beginSession();
+
+        $this->putJson("/api/v1/exam-sessions/{$session['id']}/questions/1/answer", ['answer' => 'B', 'doubtful' => true])->assertOk();
+        $this->travel(90)->seconds();
+
+        // Memuat ulang halaman atau menekan "Mulai" lagi tidak mengulang ujian.
+        $resumed = $this->postJson('/api/v1/exam-sessions')->assertOk()->json('data');
+
+        $this->assertSame($session['id'], $resumed['id']);
+        $this->assertSame($session['deadline_at'], $resumed['deadline_at']);
+        $this->assertSame($session['remaining_seconds'] - 90, $resumed['remaining_seconds']);
+        $this->assertSame(1, $resumed['counts']['answered']);
+        $this->assertSame(1, $resumed['counts']['doubtful']);
+        $this->assertSame(1, ExamSession::where('status', 'in_progress')->count());
+        $this->assertSame(1, ExamSession::count());
+    }
+
+    public function test_starting_after_running_session_timed_out_creates_a_new_one(): void
+    {
+        $this->useSmallExam();
+        $this->seedQuestionBank();
+        $old = $this->beginSession();
+
+        $this->travel(SkdRules::fromConfig()->durationSeconds() + 1)->seconds();
+
+        $new = $this->postJson('/api/v1/exam-sessions')->assertCreated()->json('data');
+
+        $this->assertNotSame($old['id'], $new['id']);
+        $this->assertSame(2, $new['sequence']);
+        $this->assertSame('timeout', ExamSession::find($old['id'])->finish_reason->value);
+        $this->assertSame(1, ExamSession::where('status', 'in_progress')->count());
+    }
+
+    public function test_server_time_has_milliseconds_for_clock_sync(): void
+    {
+        $this->useSmallExam();
+        $this->seedQuestionBank();
+
+        $session = $this->beginSession();
+
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}[+-]\d{2}:\d{2}$/', $session['server_time']);
+    }
+
     public function test_review_shows_keys_and_filters(): void
     {
         $this->useSmallExam();
