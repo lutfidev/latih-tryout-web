@@ -510,6 +510,7 @@ components:
         key: { type: string, examples: ['twk'] }
         code: { type: string, examples: ['TWK'] }
         name: { type: string, examples: ['Tes Wawasan Kebangsaan'] }
+        description: { type: [string, 'null'], description: 'Ringkasan cakupan materi untuk ditampilkan di klien.' }
         question_count: { type: integer }
         scoring:
           type: string

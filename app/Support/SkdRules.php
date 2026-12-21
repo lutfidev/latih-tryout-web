@@ -142,6 +142,7 @@ final class SkdRules
                     'key' => $key,
                     'code' => $subtest['code'],
                     'name' => $subtest['name'],
+                    'description' => $subtest['description'] ?? null,
                     'question_count' => $this->questionCount($key),
                     'scoring' => $subtest['scoring'],
                     'correct_points' => $subtest['correct_points'] ?? null,

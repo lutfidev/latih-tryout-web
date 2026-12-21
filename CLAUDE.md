@@ -56,7 +56,17 @@ docs/openapi.yaml                       spesifikasi API (sumber untuk Flutter)
 resources/js/                           React SPA
 resources/js/lib/api.ts                 klien API (cookie + XSRF)
 resources/js/types/api.ts               tipe respons, cermin dari openapi.yaml
+resources/js/components/ui/             komponen dasar dari artboard Komponen (Button, Card, Badge,
+                                        Modal, TextField, QuestionNumber, AnswerOption, TimerPill, ...)
+resources/js/components/layout/         header/footer Landing dan header ujian
+resources/js/lib/auth.tsx               AuthProvider, RequireAuth (sesi cookie Sanctum)
+resources/js/lib/skd.ts                 teks penilaian & rentang nomor soal disusun dari rules
+resources/js/pages/                     satu file per layar
+lang/id/validation.php                  pesan validasi bahasa Indonesia (locale default `id`)
 ```
+
+Route SPA: `/` Landing, `/masuk`, `/daftar`, `/persiapan`, `/ujian/:id` (sementara),
+`/komponen` (katalog komponen, hanya mode dev).
 
 ## Domain
 
@@ -119,6 +129,7 @@ Token didefinisikan di `resources/css/app.css` (`@theme`). Pakai nama token di T
 | `primary-hover` | `#173E7D` | hover |
 | `primary-pressed` / `selected-ink` | `#12336A` | pressed, teks pilihan terpilih |
 | `header` | `#12366E` | header ujian |
+| `header-line` / `header-ink-2` | `#7F9CCB` / `#D5E0F2` | border badge SIMULASI & teks sekunder di atas `header` |
 | `danger` | `#C62828` | Selesai Ujian, timer < `warning_seconds`, bar di bawah ambang |
 | `selected` | `#EAF1FB` | latar pilihan terpilih, badge subtes |
 | `hover-surface` | `#F7F9FC` | latar pilihan saat hover/fokus |
@@ -126,6 +137,7 @@ Token didefinisikan di `resources/css/app.css` (`@theme`). Pakai nama token di T
 | `canvas` | `#F3F5F8` | latar halaman |
 | `surface` | `#FFFFFF` | kartu |
 | `line` | `#D8DEE8` | garis/border |
+| `line-soft` | `#EEF1F5` | pemisah baris tipis (daftar data peserta) |
 | `ink` / `ink-2` | `#1F2937` / `#5B6577` | teks utama / sekunder |
 | `option-ring` | `#8C96A8` | lingkaran huruf pilihan default |
 | `q-empty` / `q-empty-ink` | `#E5E7EB` / `#374151` | nomor belum dijawab |
@@ -136,7 +148,8 @@ Token didefinisikan di `resources/css/app.css` (`@theme`). Pakai nama token di T
 
 Aturan visual:
 
-- Font **Inter** (di-bundle via `@fontsource-variable/inter`), grid 8px.
+- Font **Inter** (di-bundle via `@fontsource-variable/inter`), grid 8px. Line-height bawaan
+  `normal` seperti design; paragraf memakai `leading-[1.6]` eksplisit.
 - Radius 6px (tombol, nomor soal), 8px (kartu, pilihan jawaban), 4px (badge).
 - Bayangan hanya pada modal: `shadow-modal`.
 - Tombol tinggi 44px, padding horizontal 20px, 15px/600. Varian: primer, sekunder (putih, border

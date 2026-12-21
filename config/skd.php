@@ -37,6 +37,8 @@ return [
         'twk' => [
             'code' => 'TWK',
             'name' => 'Tes Wawasan Kebangsaan',
+            // Ringkasan cakupan materi, ditampilkan di Landing.
+            'description' => 'Pancasila, UUD NRI 1945, NKRI, Bhinneka Tunggal Ika, nasionalisme, dan bela negara.',
             'question_count' => (int) env('SKD_TWK_COUNT', 30),
             // "correct_answer": satu kunci benar, benar = correct_points,
             // salah atau kosong = wrong_points.
@@ -49,6 +51,7 @@ return [
         'tiu' => [
             'code' => 'TIU',
             'name' => 'Tes Intelegensia Umum',
+            'description' => 'Analogi verbal, silogisme, deret angka, hitungan, membaca tabel, dan penalaran figural.',
             'question_count' => (int) env('SKD_TIU_COUNT', 35),
             'scoring' => 'correct_answer',
             'correct_points' => 5,
@@ -59,6 +62,7 @@ return [
         'tkp' => [
             'code' => 'TKP',
             'name' => 'Tes Karakteristik Pribadi',
+            'description' => 'Situasi kerja: pelayanan publik, jejaring kerja, profesionalisme, sosial budaya, dan teknologi informasi.',
             'question_count' => (int) env('SKD_TKP_COUNT', 45),
             // "weighted": setiap pilihan punya bobot sendiri (min..max poin),
             // tidak ada jawaban salah. Kosong = 0.

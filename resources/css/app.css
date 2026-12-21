@@ -16,6 +16,8 @@
     --color-primary-hover: #173e7d;
     --color-primary-pressed: #12336a;
     --color-header: #12366e;
+    --color-header-line: #7f9ccb;
+    --color-header-ink-2: #d5e0f2;
     --color-danger: #c62828;
     --color-selected: #eaf1fb;
     --color-selected-ink: #12336a;
@@ -26,6 +28,7 @@
     --color-canvas: #f3f5f8;
     --color-surface: #ffffff;
     --color-line: #d8dee8;
+    --color-line-soft: #eef1f5;
     --color-ink: #1f2937;
     --color-ink-2: #5b6577;
     --color-option-ring: #8c96a8;
@@ -53,7 +56,18 @@
     --radius-lg: 8px;
     --shadow-modal: 0 12px 32px rgb(15 23 42 / 0.12);
 
-    /* Tipografi (ukuran/line-height) */
+    /*
+     * Tipografi. Design memakai line-height "normal" Inter kecuali yang
+     * disebut eksplisit (soal 18/1.6, paragraf 1.6), jadi ukuran bawaan
+     * Tailwind tidak membawa line-height sendiri.
+     */
+    --text-xs--line-height: normal;
+    --text-sm--line-height: normal;
+    --text-base--line-height: normal;
+    --text-lg--line-height: normal;
+    --text-xl--line-height: normal;
+    --text-2xl--line-height: normal;
+
     --text-question: 18px;
     --text-question--line-height: 1.6;
     --text-option: 16px;
@@ -65,6 +79,22 @@
 @layer base {
     html {
         @apply bg-canvas text-ink antialiased;
+        line-height: normal;
+        scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+    }
+
+    [id] {
+        scroll-margin-top: 88px;
+    }
+
+    dialog::backdrop {
+        background: rgb(15 23 42 / 0.45);
     }
 
     :focus-visible {

@@ -36,6 +36,17 @@ class AuthTest extends TestCase
             ->assertJsonValidationErrors(['name', 'email', 'password']);
     }
 
+    public function test_validation_messages_are_in_indonesian(): void
+    {
+        User::factory()->create(['email' => 'ada@example.test']);
+
+        $this->postJson('/api/v1/auth/register', ['email' => 'ada@example.test'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.name.0', 'Nama wajib diisi.')
+            ->assertJsonPath('errors.email.0', 'Email sudah terdaftar.')
+            ->assertJsonPath('errors.password.0', 'Kata sandi wajib diisi.');
+    }
+
     public function test_token_login_and_me_and_logout(): void
     {
         $user = User::factory()->create(['password' => 'rahasia-123']);
