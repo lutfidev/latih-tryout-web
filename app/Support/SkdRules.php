@@ -49,6 +49,12 @@ final class SkdRules
         return (int) ($this->rules['warning_seconds'] ?? 0);
     }
 
+    /** Toleransi jaringan untuk jawaban yang tiba sesudah batas waktu, dalam detik. */
+    public function answerGraceSeconds(): int
+    {
+        return (int) ($this->rules['answer_grace_seconds'] ?? 0);
+    }
+
     /**
      * @return list<string>
      */
@@ -132,6 +138,7 @@ final class SkdRules
         return [
             'duration_minutes' => $this->durationMinutes(),
             'warning_seconds' => $this->warningSeconds(),
+            'answer_grace_seconds' => $this->answerGraceSeconds(),
             'option_labels' => $this->optionLabels(),
             'total_questions' => $this->totalQuestions(),
             'total_max_score' => $this->totalMaxScore(),

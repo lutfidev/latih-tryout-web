@@ -23,6 +23,8 @@ export interface SkdSubtestRules {
 export interface SkdRules {
     duration_minutes: number;
     warning_seconds: number;
+    /** Jawaban yang tiba sekian detik setelah deadline_at masih diterima. */
+    answer_grace_seconds: number;
     option_labels: string[];
     total_questions: number;
     total_max_score: number;
@@ -52,6 +54,7 @@ export interface ExamSession {
     started_at: string;
     deadline_at: string;
     finished_at: string | null;
+    /** Jam server (ISO 8601 dengan milidetik), untuk mengoreksi jam perangkat. */
     server_time: string;
     remaining_seconds: number;
     duration_seconds_used: number | null;

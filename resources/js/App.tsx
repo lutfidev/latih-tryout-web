@@ -1,14 +1,15 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { AuthProvider, RequireAuth } from '@/lib/auth';
-import { ExamPlaceholderPage } from '@/pages/ExamPlaceholderPage';
+import { HasilPage } from '@/pages/HasilPage';
 import { KomponenPage } from '@/pages/KomponenPage';
 import { LandingPage } from '@/pages/LandingPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PersiapanPage } from '@/pages/PersiapanPage';
 import { RegisterPage } from '@/pages/RegisterPage';
+import { UjianPage } from '@/pages/UjianPage';
 
-/** Router SPA. Layar Ujian dan Hasil & Pembahasan menyusul di fase berikutnya. */
+/** Router SPA. Layar Hasil & Pembahasan sesuai design menyusul di Fase 4 (/hasil/:id sementara). */
 export function App() {
     return (
         <BrowserRouter>
@@ -29,7 +30,15 @@ export function App() {
                         path="/ujian/:id"
                         element={
                             <RequireAuth>
-                                <ExamPlaceholderPage />
+                                <UjianPage />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/hasil/:id"
+                        element={
+                            <RequireAuth>
+                                <HasilPage />
                             </RequireAuth>
                         }
                     />

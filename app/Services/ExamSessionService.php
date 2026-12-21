@@ -23,25 +23,30 @@ class ExamSessionService
      */
     public function start(User $user): array
     {
-        $running = $user->examSessions()->where('status', ExamStatus::InProgress)->latest('started_at')->first();
+        return DB::transaction(function () use ($user) {
+            // Kunci baris peserta supaya dua permintaan "mulai" yang datang bersamaan
+            // (klik ganda, dua tab) diproses bergantian: permintaan kedua melihat sesi
+            // yang dibuat permintaan pertama dan melanjutkannya, bukan membuat sesi ganda.
+            User::whereKey($user->getKey())->lockForUpdate()->first();
 
-        if ($running !== null) {
-            $running = $this->closeIfPastDeadline($running);
+            $running = $user->examSessions()->where('status', ExamStatus::InProgress)->latest('started_at')->first();
 
-            if ($running->isInProgress()) {
-                return [$running, false];
+            if ($running !== null) {
+                $running = $this->closeIfPastDeadline($running);
+
+                if ($running->isInProgress()) {
+                    return [$running, false];
+                }
             }
-        }
 
-        $rules = SkdRules::fromConfig();
-        $picked = $this->pickQuestions($rules);
+            $rules = SkdRules::fromConfig();
+            $picked = $this->pickQuestions($rules);
 
-        $session = DB::transaction(function () use ($user, $rules, $picked) {
             // Dibulatkan ke detik: kolom timestamp tidak menyimpan mikrodetik.
             $now = now()->startOfSecond();
 
             $session = $user->examSessions()->create([
-                'sequence' => ((int) $user->examSessions()->lockForUpdate()->max('sequence')) + 1,
+                'sequence' => ((int) $user->examSessions()->max('sequence')) + 1,
                 'status' => ExamStatus::InProgress,
                 'rules' => $rules->toArray(),
                 'started_at' => $now,
@@ -65,10 +70,8 @@ class ExamSessionService
             }
             ExamSessionQuestion::insert($rows);
 
-            return $session;
+            return [$session, true];
         });
-
-        return [$session, true];
     }
 
     /**
@@ -104,7 +107,7 @@ class ExamSessionService
      */
     public function answer(ExamSession $session, int $number, string|null|false $label, ?bool $doubtful): ExamSessionQuestion
     {
-        $session = $this->closeIfPastDeadline($session, (int) config('skd.answer_grace_seconds', 0));
+        $session = $this->closeIfPastDeadline($session, $session->skdRules()->answerGraceSeconds());
 
         if (! $session->isInProgress()) {
             throw ExamSessionException::notInProgress($session);

@@ -18,10 +18,13 @@ export function AnswerOption({ label, selected, className, children, ...props }:
             role="radio"
             aria-checked={selected}
             className={cn(
-                'group flex min-h-[52px] w-full items-center gap-4 rounded-lg text-left text-option transition-colors',
+                // Lingkaran rata atas supaya pilihan panjang (TKP) tetap rapi; satu baris tetap sejajar tengah.
+                'group flex min-h-14 w-full items-start gap-3 rounded-lg border p-3 text-left text-option leading-[1.5] transition-colors md:gap-3.5 md:px-3.5 lg:min-h-[52px] lg:gap-4 lg:px-4 lg:py-2.5',
                 selected
-                    ? 'border-2 border-primary bg-selected px-[15px] py-[9px] font-medium text-selected-ink'
-                    : 'border border-line bg-surface px-4 py-2.5 text-ink hover:border-focus-ring hover:bg-hover-surface focus-visible:border-focus-ring focus-visible:bg-hover-surface',
+                    ? // Border 2px = border 1px + ring dalam 1px, jadi isi tidak bergeser saat dipilih.
+                      'border-primary bg-selected font-medium text-selected-ink ring-1 ring-primary ring-inset'
+                    : 'border-line bg-surface text-ink enabled:hover:border-focus-ring enabled:hover:bg-hover-surface focus-visible:border-focus-ring focus-visible:bg-hover-surface',
+                'disabled:cursor-not-allowed',
                 className,
             )}
             {...props}
@@ -32,12 +35,12 @@ export function AnswerOption({ label, selected, className, children, ...props }:
                     'flex size-[30px] flex-none items-center justify-center rounded-full text-sm font-semibold',
                     selected
                         ? 'bg-primary text-white'
-                        : 'border-[1.5px] border-option-ring text-q-empty-ink group-hover:border-primary group-hover:text-primary group-focus-visible:border-primary group-focus-visible:text-primary',
+                        : 'border-[1.5px] border-option-ring text-q-empty-ink group-enabled:group-hover:border-primary group-enabled:group-hover:text-primary group-focus-visible:border-primary group-focus-visible:text-primary',
                 )}
             >
                 {label}
             </span>
-            <span>{children}</span>
+            <span className="pt-[3px]">{children}</span>
         </button>
     );
 }
