@@ -194,6 +194,41 @@ Aturan visual:
 
 Kerjakan per fase, berurutan, satu PR per fase, jangan paralel kecuali diminta:
 
-1. Fondasi + API + test + OpenAPI (fase ini).
+1. Fondasi + API + test + OpenAPI.
 2. React per layar sesuai design.
 3. Flutter (repo `latih-tryout`), mengikuti `docs/openapi.yaml`.
+
+## Status
+
+Per 21 Desember 2026. Perbarui bagian ini di akhir setiap fase.
+
+### Sudah jadi
+
+| Fase | PR | Isi |
+|---|---|---|
+| 0+1 | #1 | Laravel 13 + Sanctum, API `/api/v1`, `config/skd.php` + `SkdRules`, penilaian, timer server-side, OpenAPI + test sinkron, 30 soal contoh (10 per subtes) |
+| 2 | #2 | Komponen UI (`/komponen`), Landing, Masuk/Daftar, Persiapan |
+| 3 | #3 | Layar Ujian desktop/tablet/mobile, lembar Daftar Soal, modal Selesai & Waktu Habis, simpan otomatis + antrean offline, timer dari jam server |
+| 4 | #4 | Hasil & Pembahasan (filter subtes/status di URL, navigasi nomor), Riwayat (`/riwayat`), `GET /exam-sessions?status=`, review `status=doubtful`, `counts` di hasil |
+| 4 (rapi) | — | Baris meta Hasil memakai nomor peserta seperti artboard; tata letak Hasil di 834 (kartu subtes 3 kolom, header dan aturan penilaian tidak bertumpuk) |
+
+Berikutnya: Fase Flutter (repo `latih-tryout`), menunggu aba-aba pemilik repo.
+
+### Keputusan penting
+
+- Kode "SIM-26-…" di artboard adalah **nomor peserta** (`users.participant_number`, sama dengan
+  "No. peserta" di Persiapan), bukan kode sesi. Sesi tetap diberi nomor urut per peserta
+  (`exam_sessions.sequence`, tampil "Sesi N"); ID sesi di URL/API adalah ULID.
+- Hasil dinilai dengan salinan aturan di sesi (`exam_sessions.rules`), bukan config saat ini.
+- Pembahasan memuat semua soal sesi dalam satu request (`per_page` = jumlah soal); filter dan
+  navigasi nomor bekerja di klien.
+- Antrean jawaban offline disimpan di `localStorage` per sesi dan dikirim ulang saat online.
+- Soal dummy (topik "Dummy") hanya di-seed saat `APP_ENV=local`; bank soal asli baru 30 soal.
+
+### Perbedaan dengan design yang tersisa
+
+- Tidak ada artboard tablet untuk Hasil & Pembahasan; tata letak 834 disusun sendiri (kartu subtes
+  3 kolom, header Hasil dua baris, aturan penilaian 2 kolom).
+- Tambahan di luar design: tautan "Riwayat Tryout", strip ringkasan benar/salah/kosong/ragu-ragu,
+  chip Ragu-ragu, panel navigasi nomor soal di Pembahasan, dan halaman Riwayat (tanpa artboard).
+- Bank soal belum mencapai jumlah soal SKD penuh; sesi penuh di lokal memakai soal dummy.
