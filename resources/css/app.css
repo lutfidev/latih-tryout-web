@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+
+@source '../../storage/framework/views/*.php';
+@source '../js/**/*.{ts,tsx}';
+
+/*
+ * Design tokens dari artboard "Komponen" di Claude Design.
+ * Pakai nama token (bg-primary, text-ink-2, border-line, ...), jangan hex langsung.
+ * Daftar lengkap dan aturan pemakaian: CLAUDE.md, bagian "Design tokens".
+ */
+@theme {
+    --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    /* Warna utama */
+    --color-primary: #1e4e9c;
+    --color-primary-hover: #173e7d;
+    --color-primary-pressed: #12336a;
+    --color-header: #12366e;
+    --color-danger: #c62828;
+    --color-selected: #eaf1fb;
+    --color-selected-ink: #12336a;
+    --color-hover-surface: #f7f9fc;
+    --color-focus-ring: #93b4e8;
+
+    /* Netral */
+    --color-canvas: #f3f5f8;
+    --color-surface: #ffffff;
+    --color-line: #d8dee8;
+    --color-ink: #1f2937;
+    --color-ink-2: #5b6577;
+    --color-option-ring: #8c96a8;
+
+    /* Status nomor soal */
+    --color-q-empty: #e5e7eb;
+    --color-q-empty-ink: #374151;
+    --color-q-answered: #15803d;
+    --color-q-doubtful: #f5b800;
+    --color-q-doubtful-ink: #3a2a00;
+    --color-q-doubtful-icon: #8a6400;
+
+    /* Badge hasil */
+    --color-success-bg: #eaf6ee;
+    --color-success-line: #b9dfc6;
+    --color-success-ink: #14532d;
+    --color-danger-bg: #fdecec;
+    --color-danger-line: #f3c1c1;
+    --color-danger-ink: #7f1d1d;
+    --color-info-line: #c7d7f0;
+
+    /* Bentuk */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --shadow-modal: 0 12px 32px rgb(15 23 42 / 0.12);
+
+    /* Tipografi (ukuran/line-height) */
+    --text-question: 18px;
+    --text-question--line-height: 1.6;
+    --text-option: 16px;
+    --text-number: 14px;
+    --text-timer: 24px;
+    --text-title: 28px;
+}
+
+@layer base {
+    html {
+        @apply bg-canvas text-ink antialiased;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-focus-ring);
+        outline-offset: 2px;
+    }
+}
