@@ -9,6 +9,7 @@ export interface SkdSubtestRules {
     key: SubtestKey;
     code: string;
     name: string;
+    description: string | null;
     question_count: number;
     scoring: 'correct_answer' | 'weighted';
     correct_points: number | null;
@@ -114,4 +115,23 @@ export interface ReviewItem {
 
 export interface Data<T> {
     data: T;
+}
+
+export interface Paginated<T> {
+    data: T[];
+    links: { first: string | null; last: string | null; prev: string | null; next: string | null };
+    meta: {
+        current_page: number;
+        from: number | null;
+        last_page: number;
+        per_page: number;
+        to: number | null;
+        total: number;
+    };
+}
+
+/** Respons POST /auth/login dan /auth/register (SPA). */
+export interface AuthResponse {
+    user: User;
+    token?: string;
 }

@@ -14,6 +14,7 @@ class SkdRulesTest extends TestCase
         $this->getJson('/api/v1/skd/rules')
             ->assertOk()
             ->assertJsonPath('data', SkdRules::fromConfig()->toPublicArray())
-            ->assertJsonPath('data.subtests.0.passing_grade', 70);
+            ->assertJsonPath('data.subtests.0.passing_grade', 70)
+            ->assertJsonPath('data.subtests.0.description', config('skd.subtests.twk.description'));
     }
 }
