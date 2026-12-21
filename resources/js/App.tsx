@@ -7,9 +7,10 @@ import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PersiapanPage } from '@/pages/PersiapanPage';
 import { RegisterPage } from '@/pages/RegisterPage';
+import { RiwayatPage } from '@/pages/RiwayatPage';
 import { UjianPage } from '@/pages/UjianPage';
 
-/** Router SPA. Layar Hasil & Pembahasan sesuai design menyusul di Fase 4 (/hasil/:id sementara). */
+/** Router SPA. */
 export function App() {
     return (
         <BrowserRouter>
@@ -39,6 +40,14 @@ export function App() {
                         element={
                             <RequireAuth>
                                 <HasilPage />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/riwayat"
+                        element={
+                            <RequireAuth>
+                                <RiwayatPage />
                             </RequireAuth>
                         }
                     />

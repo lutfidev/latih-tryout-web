@@ -24,3 +24,27 @@ export function initials(name: string): string {
     const parts = name.trim().split(/\s+/).filter(Boolean);
     return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[1][0] : '')).toUpperCase() || '?';
 }
+
+/** "1 Des 2026" (WIB). */
+export function formatDateShortWib(date: Date | string): string {
+    return new Intl.DateTimeFormat('id-ID', { timeZone: WIB, day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(date)).replace('.', '');
+}
+
+/** "1 Desember 2026" (WIB). */
+export function formatDateWib(date: Date | string): string {
+    return new Intl.DateTimeFormat('id-ID', { timeZone: WIB, day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(date));
+}
+
+/** 5294 -> "88 menit 14 detik"; 3600 -> "60 menit". */
+export function formatDuration(totalSeconds: number): string {
+    const s = Math.max(0, Math.round(totalSeconds));
+    const minutes = Math.floor(s / 60);
+    const seconds = s % 60;
+    if (minutes === 0) return `${seconds} detik`;
+    return seconds === 0 ? `${minutes} menit` : `${minutes} menit ${seconds} detik`;
+}
+
+/** 3.96 -> "3,96". */
+export function formatDecimal(value: number, digits = 2): string {
+    return new Intl.NumberFormat('id-ID', { maximumFractionDigits: digits }).format(value);
+}

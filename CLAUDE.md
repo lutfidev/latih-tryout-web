@@ -64,13 +64,16 @@ resources/js/lib/skd.ts                 teks penilaian & rentang nomor soal disu
 resources/js/lib/exam/                  layar Ujian: ServerClock (timer dari jam server), AnswerQueue
                                         (simpan otomatis + antrean offline di localStorage),
                                         useExamSession (state sesi, waktu habis, selesai)
+resources/js/components/result/         kartu nilai subtes, kartu & navigasi Pembahasan, chip filter
+resources/js/lib/review.ts              filter status Pembahasan
 resources/js/components/exam/           panel nomor soal, lembar Daftar Soal, kartu soal, modal Selesai
                                         & Waktu Habis
 resources/js/pages/                     satu file per layar
 lang/id/validation.php                  pesan validasi bahasa Indonesia (locale default `id`)
 ```
 
-Route SPA: `/` Landing, `/masuk`, `/daftar`, `/persiapan`, `/ujian/:id?soal=n`, `/hasil/:id` (sementara),
+Route SPA: `/` Landing, `/masuk`, `/daftar`, `/persiapan`, `/ujian/:id?soal=n`, `/hasil/:id?subtes=&status=` (Hasil & Pembahasan),
+`/riwayat` (sesi selesai),
 `/komponen` (katalog komponen, hanya mode dev).
 
 ## Domain
@@ -102,14 +105,14 @@ Route SPA: `/` Landing, `/masuk`, `/daftar`, `/persiapan`, `/ujian/:id?soal=n`, 
 | POST | `/auth/token` | token Bearer (Flutter) |
 | GET | `/auth/me` | peserta saat ini |
 | POST | `/auth/logout` | keluar |
-| GET | `/exam-sessions` | riwayat sesi |
+| GET | `/exam-sessions` | riwayat sesi, filter `status` (`finished`, `in_progress`) |
 | POST | `/exam-sessions` | mulai (201) atau lanjutkan sesi berjalan (200) |
 | GET | `/exam-sessions/{id}` | status, sisa waktu, panel nomor soal |
 | GET | `/exam-sessions/{id}/questions/{n}` | satu soal tanpa kunci |
 | PUT | `/exam-sessions/{id}/questions/{n}/answer` | `{answer?: "A"\|null, doubtful?: bool}` |
 | POST | `/exam-sessions/{id}/finish` | selesai & nilai |
-| GET | `/exam-sessions/{id}/result` | hasil per subtes |
-| GET | `/exam-sessions/{id}/review` | pembahasan, filter `subtest`, `status` |
+| GET | `/exam-sessions/{id}/result` | hasil per subtes (aturan dari salinan di sesi) + `counts` |
+| GET | `/exam-sessions/{id}/review` | pembahasan, filter `subtest`, `status` (`correct`, `wrong`, `answered`, `empty`, `doubtful`) |
 
 Konvensi API:
 

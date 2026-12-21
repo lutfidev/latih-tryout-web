@@ -58,6 +58,11 @@ export function SiteHeader({ withSections = false }: { withSections?: boolean })
                             {s.label}
                         </a>
                     ))}
+                    {user && (
+                        <Link to="/riwayat" className="text-ink no-underline hover:text-primary">
+                            Riwayat
+                        </Link>
+                    )}
                     {authLink}
                     <ButtonLink to="/persiapan">Mulai Simulasi</ButtonLink>
                 </nav>
@@ -84,6 +89,11 @@ export function SiteHeader({ withSections = false }: { withSections?: boolean })
                         {s.label}
                     </a>
                 ))}
+                {user && (
+                    <Link to="/riwayat" className="flex min-h-11 items-center text-base text-ink no-underline">
+                        Riwayat
+                    </Link>
+                )}
                 {authLink && <div className="flex min-h-11 items-center text-base">{authLink}</div>}
                 <ButtonLink to="/persiapan" fullWidth className="mt-2">
                     Mulai Simulasi

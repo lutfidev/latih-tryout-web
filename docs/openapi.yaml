@@ -192,6 +192,10 @@ paths:
       summary: Riwayat sesi peserta
       operationId: listExamSessions
       parameters:
+        - name: status
+          in: query
+          description: 'Hanya sesi dengan status ini. Riwayat tryout memakai `finished`.'
+          schema: { type: string, enum: [in_progress, finished] }
         - { name: page, in: query, schema: { type: integer, minimum: 1 } }
       responses:
         '200':
@@ -335,7 +339,9 @@ paths:
       operationId: getExamResult
       responses:
         '200':
-          description: Ringkasan nilai
+          description: >-
+            Ringkasan nilai. Status lulus dan ambang batas memakai aturan yang disalin ke sesi
+            saat dimulai (`session.rules`), bukan config saat ini. `session.counts` disertakan.
           content:
             application/json:
               schema:
@@ -366,8 +372,10 @@ paths:
           schema: { type: string, examples: ['tiu'] }
         - name: status
           in: query
-          description: '`correct`/`wrong` hanya untuk subtes berkunci; `answered` untuk soal yang dijawab.'
-          schema: { type: string, enum: [correct, wrong, empty, answered] }
+          description: >-
+            `correct`/`wrong` hanya untuk subtes berkunci; `answered` untuk soal yang dijawab;
+            `doubtful` untuk soal yang ditandai ragu-ragu (dijawab atau tidak).
+          schema: { type: string, enum: [correct, wrong, empty, answered, doubtful] }
         - { name: per_page, in: query, schema: { type: integer, minimum: 1, default: 20 } }
         - { name: page, in: query, schema: { type: integer, minimum: 1 } }
       responses:
