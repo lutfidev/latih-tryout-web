@@ -116,6 +116,12 @@ export interface ReviewItem {
     options: { label: string; body: string; is_correct: boolean | null; weight: number | null }[];
 }
 
+/** Nilai `status` pada GET /exam-sessions/{id}/review. */
+export type ReviewStatusQuery = 'correct' | 'wrong' | 'empty' | 'answered' | 'doubtful';
+
+/** Nilai `status` pada GET /exam-sessions (riwayat). */
+export type ExamSessionStatusQuery = ExamSession['status'];
+
 export interface Data<T> {
     data: T;
 }

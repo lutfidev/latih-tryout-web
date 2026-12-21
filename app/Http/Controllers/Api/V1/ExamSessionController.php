@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\ExamStatus;
 use App\Enums\FinishReason;
 use App\Exceptions\ExamSessionException;
 use App\Http\Controllers\Controller;
@@ -21,12 +22,25 @@ class ExamSessionController extends Controller
 {
     public function __construct(private readonly ExamSessionService $service) {}
 
-    /** Riwayat sesi milik peserta, terbaru dulu. */
+    /** Riwayat sesi milik peserta, terbaru dulu. Bisa difilter `status`. */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $sessions = $request->user()->examSessions()->latest('started_at')->paginate(20);
+        $filters = $request->validate([
+            'status' => ['sometimes', Rule::enum(ExamStatus::class)],
+        ]);
 
-        $sessions->getCollection()->transform(fn (ExamSession $s) => $this->service->closeIfPastDeadline($s));
+        // Tutup dulu sesi yang lewat batas waktu, supaya filter status akurat.
+        $request->user()->examSessions()
+            ->where('status', ExamStatus::InProgress)
+            ->where('deadline_at', '<=', now())
+            ->get()
+            ->each(fn (ExamSession $s) => $this->service->closeIfPastDeadline($s));
+
+        $sessions = $request->user()->examSessions()
+            ->when(isset($filters['status']), fn ($q) => $q->where('status', $filters['status']))
+            ->latest('started_at')
+            ->paginate(20)
+            ->withQueryString();
 
         return ExamSessionResource::collection($sessions);
     }
@@ -89,7 +103,8 @@ class ExamSessionController extends Controller
 
         return response()->json([
             'data' => [
-                'session' => new ExamSessionResource($session),
+                // Dengan `counts` (termasuk ragu-ragu) untuk ringkasan di layar Hasil.
+                'session' => new ExamSessionResource($session->load('questions')),
                 'result' => $session->result,
             ],
         ]);
@@ -108,7 +123,7 @@ class ExamSessionController extends Controller
 
         $filters = $request->validate([
             'subtest' => ['sometimes', Rule::in($rules->subtestKeys())],
-            'status' => ['sometimes', Rule::in(['correct', 'wrong', 'empty', 'answered'])],
+            'status' => ['sometimes', Rule::in(['correct', 'wrong', 'empty', 'answered', 'doubtful'])],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.$rules->totalQuestions()],
         ]);
 
@@ -124,6 +139,7 @@ class ExamSessionController extends Controller
         match ($filters['status'] ?? null) {
             'empty' => $query->whereNull('selected_option_id'),
             'answered' => $query->whereNotNull('selected_option_id'),
+            'doubtful' => $query->where('is_doubtful', true),
             'correct' => $query->whereIn('subtest', $keyed)->whereHas('selectedOption', fn ($q) => $q->where('is_correct', true)),
             'wrong' => $query->whereIn('subtest', $keyed)->whereHas('selectedOption', fn ($q) => $q->where('is_correct', false)),
             default => null,

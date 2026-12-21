@@ -40,7 +40,7 @@ export function PersiapanPage() {
 
     return (
         <div className="flex min-h-screen flex-col">
-            <ExamHeader user={user} />
+            <ExamHeader user={user} withHistory />
             {error ? (
                 <main className="mx-auto w-full max-w-[1120px] px-4 py-10">
                     <Alert tone="danger">{error}</Alert>

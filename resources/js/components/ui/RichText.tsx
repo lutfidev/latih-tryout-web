@@ -54,12 +54,13 @@ function inline(text: string): ReactNode[] {
 /** Angka seperti "1.240", "15%", "-3,5" rata kanan di tabel. */
 const numeric = (cell: string) => /^[-+]?[\d.,]+\s*%?$/.test(cell);
 
-export function RichText({ source, className }: { source: string; className?: string }) {
+/** `sizeClassName` mengganti ukuran teks bawaan (18/1.6), contoh di Pembahasan. */
+export function RichText({ source, className, sizeClassName = 'text-question' }: { source: string; className?: string; sizeClassName?: string }) {
     const blocks = parseBlocks(source);
     const lastParagraph = blocks.length > 1 ? blocks.map((b) => b.type).lastIndexOf('paragraph') : -1;
 
     return (
-        <div className={cn('flex flex-col gap-4 text-question md:gap-5', className)}>
+        <div className={cn('flex flex-col gap-4 md:gap-5', sizeClassName, className)}>
             {blocks.map((block, i) =>
                 block.type === 'paragraph' ? (
                     // Kalimat tanya di akhir soal bertabel/berparagraf ditebalkan sedikit, seperti design.
